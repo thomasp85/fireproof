@@ -89,11 +89,21 @@ Fireproof <- R6::R6Class(
     #' @description Print method for the class
     #' @param ... Ignored
     print = function(...) {
+      # routr >= 2.0.0 stores handlers in private$routing; routr 1.x uses private$handlerMap
+      n_handlers <- if (!is.null(private$routing)) {
+        sum(vapply(
+          private$routing,
+          function(x) length(x$paths()),
+          integer(1)
+        ))
+      } else {
+        sum(lengths(private$handlerMap))
+      }
       cat(
         "A fireproof plugin with ",
         length(private$GUARDS),
         " guards and ",
-        sum(lengths(private$handlerMap)),
+        n_handlers,
         " handlers",
         sep = ""
       )
