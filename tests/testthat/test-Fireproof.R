@@ -293,8 +293,8 @@ test_that("Fireproof print method shows summary", {
   output <- capture.output(print(fp))
 
   expect_true(any(grepl("fireproof plugin", output)))
-  expect_true(any(grepl("1.*guard", output)))
-  expect_true(any(grepl("1.*handler", output)))
+  expect_true(any(grepl("\\b1\\s+guard", output)))
+  expect_true(any(grepl("\\b1\\s+handler", output)))
 })
 
 test_that("Fireproof print method handles multiple guards and handlers", {
@@ -317,8 +317,37 @@ test_that("Fireproof print method handles multiple guards and handlers", {
 
   output <- capture.output(print(fp))
 
-  expect_true(any(grepl("2.*guard", output)))
-  expect_true(any(grepl("2.*handler", output)))
+  expect_true(any(grepl("\\b2\\s+guard", output)))
+  expect_true(any(grepl("\\b2\\s+handler", output)))
+})
+
+test_that("Fireproof print method tracks empty and removed handlers", {
+  fp <- Fireproof$new()
+  expect_equal(
+    capture.output(print(fp)),
+    "A fireproof plugin with 0 guards and 0 handlers"
+  )
+
+  basic <- guard_basic(validate = function(username, password) TRUE)
+  fp$add_guard(basic, "basic_auth")
+  fp$add_auth("get", "/path1", basic_auth)
+  fp$add_auth("post", "/path1", basic_auth)
+  expect_equal(
+    capture.output(print(fp)),
+    "A fireproof plugin with 1 guards and 2 handlers"
+  )
+
+  fp$remove_handler("get", "/path1")
+  expect_equal(
+    capture.output(print(fp)),
+    "A fireproof plugin with 1 guards and 1 handlers"
+  )
+
+  fp$remove_handler("post", "/path1")
+  expect_equal(
+    capture.output(print(fp)),
+    "A fireproof plugin with 1 guards and 0 handlers"
+  )
 })
 
 test_that("parse_auth_flow parses single symbol", {
